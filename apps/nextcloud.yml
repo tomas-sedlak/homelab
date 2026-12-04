@@ -1,0 +1,121 @@
+services:
+  nextcloud-db:
+    image: mariadb:lts
+    profiles: [nextcloud]
+    restart: unless-stopped
+    command: ["--transaction-isolation=READ-COMMITTED", "--binlog-format=ROW"]
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"
+      MARIADB_DISABLE_UPGRADE_BACKUP: "1"
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/nextcloud_db_root_password
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD_FILE: /run/secrets/nextcloud_db_password
+    volumes:
+      - nextcloud_db:/var/lib/mysql
+    networks: [nextcloud_backend]
+    secrets:
+      - nextcloud_db_root_password
+      - nextcloud_db_password
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  nextcloud-redis:
+    image: redis:7-alpine
+    profiles: [nextcloud]
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [nextcloud_backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  nextcloud:
+    image: nextcloud:34-apache
+    profiles: [nextcloud]
+    restart: unless-stopped
+    depends_on:
+      nextcloud-db:
+        condition: service_healthy
+      nextcloud-redis:
+        condition: service_healthy
+    environment:
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD_FILE: /run/secrets/nextcloud_admin_password
+      NEXTCLOUD_TRUSTED_DOMAINS: nextcloud.${DOMAIN_NAME:?Set DOMAIN_NAME in .env}
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD_FILE: /run/secrets/nextcloud_db_password
+      REDIS_HOST: nextcloud-redis
+      TRUSTED_PROXIES: 172.30.10.0/24
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: https://nextcloud.${DOMAIN_NAME}
+    volumes:
+      - nextcloud_data:/var/www/html
+    networks: [edge, nextcloud_backend]
+    secrets:
+      - nextcloud_admin_password
+      - nextcloud_db_password
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: homelab_edge
+      traefik.http.routers.nextcloud.rule: Host(`nextcloud.${DOMAIN_NAME}`)
+      traefik.http.routers.nextcloud.entrypoints: web
+      traefik.http.routers.nextcloud.service: nextcloud
+      traefik.http.services.nextcloud.loadbalancer.server.port: "80"
+      traefik.http.routers.nextcloud.middlewares: secure-headers@docker,compress@docker
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  nextcloud-cron:
+    image: nextcloud:34-apache
+    profiles: [nextcloud]
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      nextcloud-db:
+        condition: service_healthy
+      nextcloud-redis:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      REDIS_HOST: nextcloud-redis
+    volumes:
+      - nextcloud_data:/var/www/html
+    networks: [nextcloud_backend]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

@@ -1,0 +1,22 @@
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.6
+    profiles: [ingress]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/cloudflare_tunnel_token"]
+    depends_on:
+      traefik:
+        condition: service_healthy
+    networks: [edge]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    secrets: [cloudflare_tunnel_token]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

@@ -1,0 +1,79 @@
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.5.0
+    profiles: [ingress]
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      CONTAINERS: "1"
+      EVENTS: "1"
+      PING: "1"
+      VERSION: "1"
+      NETWORKS: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [socket_api]
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "--quiet", "http://127.0.0.1:2375/_ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  traefik:
+    image: traefik:v3.7.18
+    profiles: [ingress]
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+    command:
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+      - --api.dashboard=false
+      - --api.insecure=false
+      - --log.level=INFO
+      - --log.format=json
+      - --accesslog=true
+      - --accesslog.format=json
+      - --providers.docker=true
+      - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=homelab_edge
+      - --providers.docker.watch=true
+      - --entrypoints.web.address=:8080
+      - --entrypoints.web.forwardedheaders.trustedips=172.30.10.0/24
+      - --entrypoints.web.proxyprotocol.trustedips=172.30.10.0/24
+      - --metrics.prometheus=true
+      - --metrics.prometheus.addrouterslabels=false
+      - --metrics.prometheus.addserviceslabels=false
+      - --ping=true
+      - --ping.entrypoint=web
+    networks:
+      edge:
+        ipv4_address: 172.30.10.2
+      socket_api: {}
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

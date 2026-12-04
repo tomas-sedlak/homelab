@@ -1,0 +1,48 @@
+name: homelab
+
+include:
+  - apps/traefik.yml
+  - apps/cloudflared.yml
+  - apps/portainer.yml
+  - apps/watchtower.yml
+  - apps/nextcloud.yml
+  - apps/monitoring/docker-compose.yml
+
+networks:
+  edge:
+    name: homelab_edge
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  metrics:
+    name: homelab_metrics
+    driver: bridge
+    internal: true
+  socket_api:
+    name: homelab_socket_api
+    driver: bridge
+    internal: true
+  nextcloud_backend:
+    name: homelab_nextcloud_backend
+    driver: bridge
+    internal: true
+
+volumes:
+  portainer_data:
+  prometheus_data:
+  grafana_data:
+  nextcloud_data:
+  nextcloud_db:
+
+secrets:
+  cloudflare_tunnel_token:
+    file: ./secrets/cloudflare_tunnel_token
+  grafana_admin_password:
+    file: ./secrets/grafana_admin_password
+  nextcloud_admin_password:
+    file: ./secrets/nextcloud_admin_password
+  nextcloud_db_password:
+    file: ./secrets/nextcloud_db_password
+  nextcloud_db_root_password:
+    file: ./secrets/nextcloud_db_root_password

@@ -1,0 +1,21 @@
+services:
+  # Enable with: docker compose --profile management up -d portainer
+  # Access remotely through Tailscale SSH port forwarding.
+  portainer:
+    image: portainer/portainer-ce:2.45.1
+    profiles: [management]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: ["-H", "unix:///var/run/docker.sock"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    ports:
+      - "127.0.0.1:9443:9443"
+    # Loopback binding keeps the UI off the LAN and public interfaces.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
