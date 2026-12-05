@@ -16,11 +16,11 @@ git clone https://github.com/tomas-sedlak/homelab.git /opt/homelab
 cd /opt/homelab
 ~~~
 
-Git is installed in the host security setup. Edit the Compose files and non-secret configuration in this checkout as needed. To retrieve later changes from GitHub, run git pull from this directory and review the changes before applying them. Keep real passwords and tokens only in the server's .env and secrets files; never commit them.
+Git is installed in the host security setup. Edit the Compose files and non-secret configuration in this checkout as needed. To retrieve later changes from GitHub, run git pull from this directory and review the changes before applying them. Keep real passwords and tokens only in the server's `.env`; never commit them.
 
 After creating `.env` in section 4.2, set `DOCKER_DIRECTORY="/opt/homelab"`. Compose uses this path for the host's `appdata/` directory.
 
-## 4.2 Configure the domain and secrets
+## 4.2 Configure the domain and credentials
 
 Create the environment file:
 
@@ -31,25 +31,9 @@ chmod 600 .env
 
 Set `DOCKER_DIRECTORY` to `/opt/homelab`, `DOMAIN_NAME` to the domain used for this server, and `NEXTCLOUD_ADMIN_USER` to the initial Nextcloud admin name.
 
-Create the secret files from the templates:
+Set `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`, `NEXTCLOUD_ADMIN_PASSWORD`, `NEXTCLOUD_DB_PASSWORD`, and `NEXTCLOUD_DB_ROOT_PASSWORD` in `.env`, replacing every `REPLACE_WITH_...` placeholder with a unique value. Keep `.env` mode `600` and never commit it. Environment variables are visible to users with access to Docker's daemon, so limit access to the server and protect `.env` and its backups.
 
-~~~
-install -d -m 700 secrets
-for template in secrets/*.example; do cp "$template" "${template%.example}"; done
-chmod 600 secrets/*
-~~~
-
-Edit these files and replace each example value:
-
-- secrets/cloudflare_tunnel_token
-- secrets/grafana_admin_password
-- secrets/nextcloud_admin_password
-- secrets/nextcloud_db_password
-- secrets/nextcloud_db_root_password
-
-The templates are safe to store in Git; the real files without the .example suffix are ignored. Mode `600` gives the owner read and write access while blocking other local users. Compose mounts the real files as container secrets, but the source files remain on the server. Keep the secrets directory restricted and include it in encrypted backups.
-
-For an existing deployment, copy the exact current token and passwords into their matching secret files. Keep both Nextcloud database passwords unchanged so they continue to match the existing database. Remove old secret values from .env after they have been moved.
+For an existing deployment, copy the current tunnel token and passwords into the matching `.env` variables. Keep the existing Nextcloud database passwords unchanged so they continue to match the database. Once the new configuration is active, remove any old credential files from `secrets/`.
 
 Create the persistent host directories before the first start. Prometheus runs as UID 65534 and Grafana as UID 472, so give those two directories to their container users:
 
@@ -84,7 +68,7 @@ The copy preserves file ownership and permissions. Start the profiles, verify Ne
 
 ## 4.3 Configure Cloudflare Tunnel
 
-Create or select a Cloudflare Tunnel and put its token in secrets/cloudflare_tunnel_token.
+Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOKEN` in `.env`.
 
 In the tunnel's Public Hostnames settings, route this name to http://traefik:8080:
 
@@ -127,7 +111,7 @@ sudo docker compose ps
 sudo docker compose logs -f
 ~~~
 
-Open https://nextcloud.YOUR_DOMAIN. Grafana's Prometheus datasource and dashboards are provisioned automatically. The first Nextcloud admin account uses NEXTCLOUD_ADMIN_USER from .env and the password in secrets/nextcloud_admin_password.
+Open https://nextcloud.YOUR_DOMAIN. Grafana's Prometheus datasource and dashboards are provisioned automatically. The first Nextcloud admin account uses `NEXTCLOUD_ADMIN_USER` and `NEXTCLOUD_ADMIN_PASSWORD` from `.env`.
 
 ## 4.5 Access Grafana and Portainer over Tailscale
 
@@ -145,7 +129,7 @@ If you need to open a UI from a device that cannot join Tailscale, put a [Cloudf
 
 Application data is stored in host bind mounts under `appdata/`, with the base path set by `DOCKER_DIRECTORY` in `.env`. The built-in paths are `appdata/portainer`, `appdata/prometheus`, `appdata/grafana`, `appdata/nextcloud/html`, and `appdata/nextcloud/database`. Running `docker compose down` stops the containers but leaves these files in place. The `appdata/` directory is ignored by Git because it contains application state.
 
-The built-in services' shared networks and secrets live in docker-compose.yml. Their service definitions are under apps/. A user-created Portainer stack is a separate Compose project; use a host bind mount under `${DOCKER_DIRECTORY}/appdata/<service>` for its persistent data too. The Docker socket proxy is part of ingress and filters Docker API access for Traefik. Watchtower needs direct Docker socket access to update containers.
+The built-in services' shared networks live in docker-compose.yml. Their service definitions are under apps/. A user-created Portainer stack is a separate Compose project; use a host bind mount under `${DOCKER_DIRECTORY}/appdata/<service>` for its persistent data too. The Docker socket proxy is part of ingress and filters Docker API access for Traefik. Watchtower needs direct Docker socket access to update containers.
 
 If the old local Registry was already deployed, removing its Compose definition does not remove its existing container or `homelab_registry_data` volume. Find the old container with `sudo docker ps -a --filter label=com.docker.compose.service=registry`, then remove the identified container with `sudo docker rm --force CONTAINER_NAME`. Keep or remove its volume only after deciding whether any stored images are still needed.
 

@@ -73,7 +73,7 @@ services:
       # Loopback access uses the SSH tunnel's local HTTP URL.
       GF_SERVER_ROOT_URL: http://localhost:3000/
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
       GF_SECURITY_COOKIE_SECURE: "false"
       GF_SECURITY_COOKIE_SAMESITE: strict
       GF_AUTH_ANONYMOUS_ENABLED: "false"
@@ -87,7 +87,6 @@ services:
     networks: [metrics]
     ports:
       - "127.0.0.1:3000:3000"
-    secrets: [grafana_admin_password]
     healthcheck:
       test: ["CMD-SHELL", "wget --spider --quiet http://127.0.0.1:3000/api/health || exit 1"]
       interval: 30s

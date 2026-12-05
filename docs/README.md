@@ -2,7 +2,7 @@
 
 Use these guides in order when building a new server. For routine work, use the maintenance guide or search by the headings below.
 
-This is a public repository. Only commit configuration that is safe to share openly. Never commit the server's .env, real files in secrets/, SSH private keys, backups, logs, or private host notes.
+This is a public repository. Only commit configuration that is safe to share openly. Never commit the server's .env, SSH private keys, backups, logs, or private host notes.
 
 ## Guides
 
@@ -11,7 +11,7 @@ This is a public repository. Only commit configuration that is safe to share ope
 | 1 | [Install Debian](01-install-debian.md) | OS installation, hostname and username conventions, admin account, network, and first updates |
 | 2 | [Secure server access](02-secure-server.md) | SSH keys, Tailscale VPN, password login, automatic updates, and UFW |
 | 3 | [Install Docker Engine](03-install-docker.md) | Docker's signed APT repository, Engine, Buildx, and Compose |
-| 4 | [Configure and deploy the homelab](04-deploy-homelab.md) | Secrets, Cloudflare Tunnel, service profiles, Tailscale access, and Portainer |
+| 4 | [Configure and deploy the homelab](04-deploy-homelab.md) | Environment variables, Cloudflare Tunnel, service profiles, Tailscale access, and Portainer |
 | 5 | [Maintain and back up the server](05-maintenance-and-backups.md) | Updates, logs, storage, backups, and recovery |
 
 ## Service overview
@@ -26,7 +26,7 @@ This is a public repository. Only commit configuration that is safe to share ope
 | Management | Portainer | Optional; bound to 127.0.0.1:9443 and accessed through Tailscale SSH forwarding |
 | Updates | Watchtower | Checks running containers every 24 hours |
 
-Compose profiles are defined in the service files under apps/. The root Compose file includes the built-in service definitions and declares their shared networks and secrets. Apps deployed as separate Portainer stacks use host bind mounts under `appdata/` for persistent state.
+Compose profiles are defined in the service files under apps/. The root Compose file includes the built-in service definitions and declares their shared networks. Apps deployed as separate Portainer stacks use host bind mounts under `appdata/` for persistent state.
 
 ## Important data locations
 
@@ -36,7 +36,7 @@ Application state uses host bind mounts under `appdata/`, rooted at the absolute
 
 For user-created apps, use one host directory per independent data store, such as `appdata/myapp` and `appdata/myapp/database`. Mount each at the path documented by that app. Reuse one directory across services only when they must share the same files, such as Nextcloud's web and cron containers. Record every added directory in the backup plan.
 
-Keep the repository configuration, the server's .env file, and the real files in secrets/ in the backup plan. Secrets need encrypted, access-controlled storage. See [maintenance and backups](05-maintenance-and-backups.md).
+Keep the repository configuration and the server's .env file in the backup plan. The .env file contains credentials, so store backups encrypted with restricted access. See [maintenance and backups](05-maintenance-and-backups.md).
 
 ## Search terms
 

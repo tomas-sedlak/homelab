@@ -22,10 +22,10 @@ The [documentation index](docs/README.md) includes a service overview and links 
 
 ## Repository layout
 
-- docker-compose.yml: built-in service includes, shared networks, and secrets. Persistent application files live under `appdata/` on the server.
+- docker-compose.yml: built-in service includes and shared networks. Persistent application files live under `appdata/` on the server.
 - apps/: Compose definitions for ingress, monitoring, Nextcloud, Portainer, and updates.
 - .env.example: non-secret settings template.
 - appdata/: per-service bind-mounted state on the server; ignored by Git.
-- secrets/*.example: templates for credentials. Copy these to files without the .example suffix on the server; keep the real files out of Git.
+- `.env.example`: template for local settings and credentials. Copy it to `.env` on the server and keep that file out of Git.
 
 The guides assume Debian stable, Docker Engine from Docker's official APT repository, and the Compose plugin. Review the [host setup guide](docs/01-install-debian.md) before deployment.

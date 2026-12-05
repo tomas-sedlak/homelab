@@ -4,7 +4,9 @@ services:
     image: cloudflare/cloudflared:2026.10.6
     profiles: [ingress]
     restart: unless-stopped
-    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/cloudflare_tunnel_token"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
     depends_on: [traefik]
     networks: [edge]
     security_opt:
@@ -13,7 +15,6 @@ services:
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
-    secrets: [cloudflare_tunnel_token]
     logging:
       driver: json-file
       options:

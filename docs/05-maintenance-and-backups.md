@@ -55,12 +55,12 @@ free -h
 
 Replace PROFILE with the active service profile and SERVICE_NAME with a Compose service name. Container logs are size-limited by the Compose service definitions. Use the Docker status and logs commands to diagnose startup or connection issues.
 
-## 5.4 Back up configuration, secrets, and application data
+## 5.4 Back up configuration and application data
 
 A usable backup needs both configuration and persistent data:
 
 - This repository, including Compose files and monitoring configuration.
-- The server's .env file and real files in secrets/. Treat these as credentials.
+- The server's `.env` file. Treat it as credentials.
 - The `appdata/` directory, which contains the built-in bind-mounted data for Portainer, Prometheus, Grafana, Nextcloud, and MariaDB.
 - Host directories under `appdata/` used by Portainer stacks, including app files and databases.
 - Notes about hostname, reserved IP, storage mounts, and firewall rules.
@@ -78,7 +78,7 @@ Running `docker compose down` leaves the bind-mounted files in `appdata/` in pla
 For a replacement host:
 
 1. Install Debian, establish key-based SSH access, enable the firewall, and install Docker by following guides 1–3.
-2. Restore the repository, .env, secrets, and any host-specific notes. Reapply restrictive file permissions.
+2. Restore the repository, `.env`, and any host-specific notes. Reapply restrictive file permissions to `.env`.
 3. Restore `appdata/` using the backup tool and application procedure used to create the backup, preserving ownership and permissions.
 4. Start the service groups using [the deployment guide](04-deploy-homelab.md).
 5. Check container health, logs, external hostnames, Nextcloud files, and database-backed content.
