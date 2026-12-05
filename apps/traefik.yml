@@ -59,12 +59,6 @@ services:
       edge:
         ipv4_address: 172.30.10.2
       socket_api: {}
-    healthcheck:
-      test: ["CMD", "traefik", "healthcheck", "--ping"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
     logging:
       driver: json-file
       options:
