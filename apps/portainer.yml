@@ -2,6 +2,7 @@ services:
   # Enable with: docker compose --profile management up -d portainer
   # Access remotely through Tailscale SSH port forwarding.
   portainer:
+    container_name: portainer
     image: portainer/portainer-ce:2.45.1
     profiles: [management]
     restart: unless-stopped

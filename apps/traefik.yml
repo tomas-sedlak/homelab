@@ -1,12 +1,12 @@
 services:
   docker-socket-proxy:
+    container_name: socket-proxy
     image: tecnativa/docker-socket-proxy:3.4
     profiles: [ingress]
-    restart: unless-stopped
-    read_only: true
+    restart: always
+    privileged: true
     security_opt:
       - no-new-privileges:true
-    cap_drop: [ALL]
     environment:
       CONTAINERS: "1"
       EVENTS: "1"
@@ -15,14 +15,8 @@ services:
       NETWORKS: "1"
       POST: "0"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/run/docker.sock:/var/run/docker.sock
     networks: [socket_api]
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "--quiet", "http://127.0.0.1:2375/_ping"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
     logging:
       driver: json-file
       options:
@@ -30,6 +24,7 @@ services:
         max-file: "3"
 
   traefik:
+    container_name: traefik
     image: traefik:v3.7.18
     profiles: [ingress]
     restart: unless-stopped
@@ -37,9 +32,7 @@ services:
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
-    depends_on:
-      docker-socket-proxy:
-        condition: service_healthy
+    depends_on: [docker-socket-proxy]
     command:
       - --global.checknewversion=false
       - --global.sendanonymoususage=false

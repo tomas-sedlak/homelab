@@ -1,5 +1,6 @@
 services:
   watchtower:
+    container_name: watchtower
     image: ghcr.io/nicholas-fedor/watchtower:latest
     profiles: [updates]
     restart: unless-stopped

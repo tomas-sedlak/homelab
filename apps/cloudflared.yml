@@ -1,5 +1,6 @@
 services:
   cloudflared:
+    container_name: cloudflared
     image: cloudflare/cloudflared:2026.10.6
     profiles: [ingress]
     restart: unless-stopped

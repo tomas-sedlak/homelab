@@ -1,5 +1,6 @@
 services:
   nextcloud-db:
+    container_name: nextcloud-db
     image: mariadb:lts
     profiles: [nextcloud]
     restart: unless-stopped
@@ -32,6 +33,7 @@ services:
         max-file: "3"
 
   nextcloud-redis:
+    container_name: nextcloud-redis
     image: redis:7-alpine
     profiles: [nextcloud]
     restart: unless-stopped
@@ -52,6 +54,7 @@ services:
         max-file: "3"
 
   nextcloud:
+    container_name: nextcloud
     image: nextcloud:34-apache
     profiles: [nextcloud]
     restart: unless-stopped
@@ -95,6 +98,7 @@ services:
         max-file: "3"
 
   nextcloud-cron:
+    container_name: nextcloud-cron
     image: nextcloud:34-apache
     profiles: [nextcloud]
     restart: unless-stopped
