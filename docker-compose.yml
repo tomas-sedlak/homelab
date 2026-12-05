@@ -28,13 +28,6 @@ networks:
     driver: bridge
     internal: true
 
-volumes:
-  portainer_data:
-  prometheus_data:
-  grafana_data:
-  nextcloud_data:
-  nextcloud_db:
-
 secrets:
   cloudflare_tunnel_token:
     file: ./secrets/cloudflare_tunnel_token

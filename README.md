@@ -18,11 +18,14 @@ Follow the guides in order:
 
 The [documentation index](docs/README.md) includes a service overview and links to each guide.
 
+![Homelab service layout showing public ingress, private admin access, monitoring, and appdata host directories](docs/images/architecture.svg)
+
 ## Repository layout
 
-- docker-compose.yml: built-in service includes, shared networks, volumes, and secrets. Separate Portainer stacks define their own app volumes.
+- docker-compose.yml: built-in service includes, shared networks, and secrets. Persistent application files live under `appdata/` on the server.
 - apps/: Compose definitions for ingress, monitoring, Nextcloud, Portainer, and updates.
 - .env.example: non-secret settings template.
+- appdata/: per-service bind-mounted state on the server; ignored by Git.
 - secrets/*.example: templates for credentials. Copy these to files without the .example suffix on the server; keep the real files out of Git.
 
 The guides assume Debian stable, Docker Engine from Docker's official APT repository, and the Compose plugin. Review the [host setup guide](docs/01-install-debian.md) before deployment.

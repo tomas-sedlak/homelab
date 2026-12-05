@@ -10,7 +10,7 @@ services:
     command: ["-H", "unix:///var/run/docker.sock"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - portainer_data:/data
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/portainer:/data
     ports:
       - "127.0.0.1:9443:9443"
     # Loopback binding keeps the UI off the LAN and public interfaces.

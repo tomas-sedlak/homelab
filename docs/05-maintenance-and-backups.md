@@ -61,17 +61,17 @@ A usable backup needs both configuration and persistent data:
 
 - This repository, including Compose files and monitoring configuration.
 - The server's .env file and real files in secrets/. Treat these as credentials.
-- Every built-in Docker named volume listed in docker-compose.yml: portainer_data, prometheus_data, grafana_data, nextcloud_data, and nextcloud_db. Compose includes the project name in each actual Docker volume name.
-- Every named volume declared by a user-created Portainer stack, including app files and databases. Use `sudo docker volume ls` to review the host's volume names and include newly added stack volumes in the backup plan.
-- Any bind-mounted app data added later, plus notes about hostname, reserved IP, storage mounts, and firewall rules.
+- The `appdata/` directory, which contains the built-in bind-mounted data for Portainer, Prometheus, Grafana, Nextcloud, and MariaDB.
+- Host directories under `appdata/` used by Portainer stacks, including app files and databases.
+- Notes about hostname, reserved IP, storage mounts, and firewall rules.
 
 Keep the private backups and host notes outside the public Git repository. Do not commit backup archives, logs, exported databases, or credential files.
 
 Store at least one backup outside the server. Encrypt backups that contain secrets or personal files, restrict access, and protect any recovery keys separately.
 
-Use application-aware backups for Nextcloud and MariaDB so files and database contents represent a consistent point in time. A raw copy of a live database volume may not be a usable backup. Document how the backup was made and periodically restore it to a test location.
+Use application-aware backups for Nextcloud and MariaDB so files and database contents represent a consistent point in time. A raw copy of a live database directory may not be a usable backup. Document how the backup was made and periodically restore it to a test location. For ordinary file-level copies, stop the related services first and preserve ownership and permissions.
 
-Running docker compose down keeps volumes. Running docker compose down -v removes the project's named volumes and their contents; do not use it as a normal update command.
+Running `docker compose down` leaves the bind-mounted files in `appdata/` in place. Back up these directories separately from the repository; never assume a Compose teardown includes host data.
 
 ## 5.5 Recovery outline
 
@@ -79,7 +79,7 @@ For a replacement host:
 
 1. Install Debian, establish key-based SSH access, enable the firewall, and install Docker by following guides 1–3.
 2. Restore the repository, .env, secrets, and any host-specific notes. Reapply restrictive file permissions.
-3. Restore named-volume data using the backup tool and application procedure used to create the backup.
+3. Restore `appdata/` using the backup tool and application procedure used to create the backup, preserving ownership and permissions.
 4. Start the service groups using [the deployment guide](04-deploy-homelab.md).
 5. Check container health, logs, external hostnames, Nextcloud files, and database-backed content.
 

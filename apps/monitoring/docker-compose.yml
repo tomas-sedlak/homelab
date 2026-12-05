@@ -11,7 +11,7 @@ services:
       - --web.enable-lifecycle
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/prometheus:/prometheus
     networks: [metrics, edge]
     security_opt:
       - no-new-privileges:true
@@ -78,7 +78,7 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:
-      - grafana_data:/var/lib/grafana
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/grafana:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./dashboards:/var/lib/grafana/dashboards:ro
     networks: [metrics]

@@ -16,6 +16,8 @@ This is a public repository. Only commit configuration that is safe to share ope
 
 ## Service overview
 
+![Homelab service layout showing public ingress, private admin access, monitoring, and appdata host directories](images/architecture.svg)
+
 | Group | Services | Access |
 | --- | --- | --- |
 | Ingress | Cloudflare Tunnel, Traefik, Docker socket proxy | Tunnel routes Nextcloud web traffic to Traefik; no host web port is published |
@@ -24,16 +26,18 @@ This is a public repository. Only commit configuration that is safe to share ope
 | Management | Portainer | Optional; bound to 127.0.0.1:9443 and accessed through Tailscale SSH forwarding |
 | Updates | Watchtower | Checks running containers every 24 hours |
 
-Compose profiles are defined in the service files under apps/. The root Compose file includes the built-in service definitions and declares their shared networks, volumes, and secrets. Apps deployed as separate Portainer stacks have their own Compose project and declare their own volumes.
+Compose profiles are defined in the service files under apps/. The root Compose file includes the built-in service definitions and declares their shared networks and secrets. Apps deployed as separate Portainer stacks use host bind mounts under `appdata/` for persistent state.
 
 ## Important data locations
 
-Docker stores application state in named volumes. The built-in volume keys are declared in docker-compose.yml: portainer_data, prometheus_data, grafana_data, nextcloud_data, and nextcloud_db. Docker Compose adds the project name to the actual volume name (for this project, normally `homelab_`). A separate Portainer stack should declare its own named volumes in its Compose file; Compose scopes them to that stack's project name. Keep the stack name stable so the volume names remain predictable.
+![Deployment flow from host setup through backups and restore](images/deployment-flow.svg)
 
-For user-created apps, use one named volume per independent data store, such as `app_data` and `db_data`. Mount each at the data path documented by that app. Reuse one volume across services only when they must read or write the same files, such as a web service and its cron worker. Prefer named volumes for app data; use a host bind mount only when you specifically need a fixed host path or direct host access. Record every added volume in the backup plan.
+Application state uses host bind mounts under `appdata/`, rooted at the absolute `DOCKER_DIRECTORY` path in `.env`. Built-in data paths are `portainer`, `prometheus`, `grafana`, `nextcloud/html`, and `nextcloud/database`. This makes each service's files visible in one predictable host directory, as in the reference repository. The `appdata/` directory is ignored by Git and belongs in the backup plan.
+
+For user-created apps, use one host directory per independent data store, such as `appdata/myapp` and `appdata/myapp/database`. Mount each at the path documented by that app. Reuse one directory across services only when they must share the same files, such as Nextcloud's web and cron containers. Record every added directory in the backup plan.
 
 Keep the repository configuration, the server's .env file, and the real files in secrets/ in the backup plan. Secrets need encrypted, access-controlled storage. See [maintenance and backups](05-maintenance-and-backups.md).
 
 ## Search terms
 
-Useful terms used consistently in these docs: Debian, Trixie, SSH, SSH key, Tailscale, MagicDNS, PasswordAuthentication, UFW, Docker Engine, Docker Compose, Cloudflare Tunnel, Traefik, Nextcloud, MariaDB, Prometheus, Grafana, Portainer, Watchtower, named volume, backup, restore.
+Useful terms used consistently in these docs: Debian, Trixie, SSH, SSH key, Tailscale, MagicDNS, PasswordAuthentication, UFW, Docker Engine, Docker Compose, Cloudflare Tunnel, Traefik, Nextcloud, MariaDB, Prometheus, Grafana, Portainer, Watchtower, appdata, bind mount, backup, restore.

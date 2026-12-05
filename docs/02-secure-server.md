@@ -20,17 +20,30 @@ These packages provide:
 
 ## 2.2 Add and test an SSH key
 
-Create an SSH key on the computer you will use to administer the server. Keep the private key on that computer and protect it with a passphrase. If you already have an Ed25519 key you want to use, do not overwrite it. For initial setup, connect from the local network or console; do not forward SSH port 22 from the router to the internet.
+Create an SSH key on the computer you will use to administer the server. Name the private key `~/.ssh/homelab` and protect it with a passphrase. If that file already exists, do not overwrite it; reuse it or choose another filename. For initial setup, connect from the local network or console; do not forward SSH port 22 from the router to the internet.
 
 On the admin computer:
 
 ~~~
-ssh-keygen -t ed25519 -a 64 -C "homelab-server"
-ssh-copy-id -i ~/.ssh/id_ed25519.pub ADMIN_USER@SERVER_LAN_IP
-ssh ADMIN_USER@SERVER_LAN_IP
+ssh-keygen -t ed25519 -a 64 -f ~/.ssh/homelab
 ~~~
 
-Replace ADMIN_USER and SERVER_LAN_IP with the server's account and local network address. If you use a different key file, pass its path to ssh-copy-id and ssh.
+Add this entry to `~/.ssh/config` on the admin computer, replacing the two uppercase values. Keep any existing entries in that file:
+
+~~~
+Host homelab
+    HostName SERVER_LAN_IP
+    User ADMIN_USER
+    IdentityFile ~/.ssh/homelab
+    IdentitiesOnly yes
+~~~
+
+Install the public key on the server and connect using the short host name:
+
+~~~
+ssh-copy-id -i ~/.ssh/homelab.pub homelab
+ssh homelab
+~~~
 
 Open a second terminal and verify that the key lets you sign in. Keep the first session open until the new SSH configuration is confirmed. Make sure you can reach the server's local console in case the network or SSH configuration needs recovery.
 
@@ -77,10 +90,10 @@ sudo tailscale status
 sudo tailscale ip -4
 ~~~
 
-From the admin computer, connect with the server's Tailscale IP (or its MagicDNS name if enabled):
+On the admin computer, change `HostName` in the `homelab` entry in `~/.ssh/config` to the server's Tailscale IP or MagicDNS name. Then connect with the same short host name:
 
 ~~~
-ssh ADMIN_USER@TAILSCALE_IP
+ssh homelab
 ~~~
 
 This uses the key-only OpenSSH setup from the previous section over the encrypted VPN. Restrict tailnet access to your own devices and account in the Tailscale admin console. Keep the original local session open until a new SSH session over Tailscale works.

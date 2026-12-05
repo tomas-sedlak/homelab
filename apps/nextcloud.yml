@@ -12,7 +12,7 @@ services:
       MARIADB_USER: nextcloud
       MARIADB_PASSWORD_FILE: /run/secrets/nextcloud_db_password
     volumes:
-      - nextcloud_db:/var/lib/mysql
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/nextcloud/database:/var/lib/mysql
     networks: [nextcloud_backend]
     secrets:
       - nextcloud_db_root_password
@@ -73,7 +73,7 @@ services:
       OVERWRITEPROTOCOL: https
       OVERWRITECLIURL: https://nextcloud.${DOMAIN_NAME}
     volumes:
-      - nextcloud_data:/var/www/html
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/nextcloud/html:/var/www/html
     networks: [edge, nextcloud_backend]
     secrets:
       - nextcloud_admin_password
@@ -110,7 +110,7 @@ services:
       MYSQL_USER: nextcloud
       REDIS_HOST: nextcloud-redis
     volumes:
-      - nextcloud_data:/var/www/html
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/nextcloud/html:/var/www/html
     networks: [nextcloud_backend]
     security_opt:
       - no-new-privileges:true
