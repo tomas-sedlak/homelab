@@ -55,10 +55,7 @@ services:
       - --metrics.prometheus.addserviceslabels=false
       - --ping=true
       - --ping.entrypoint=web
-    networks:
-      edge:
-        ipv4_address: 172.30.10.2
-      socket_api: {}
+    networks: [edge, socket_api]
     logging:
       driver: json-file
       options:
