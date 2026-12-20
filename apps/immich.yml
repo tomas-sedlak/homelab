@@ -25,7 +25,6 @@ services:
       traefik.http.routers.immich.entrypoints: web
       traefik.http.routers.immich.service: immich
       traefik.http.services.immich.loadbalancer.server.port: "2283"
-      traefik.http.routers.immich.middlewares: secure-headers@docker,compress@docker
     security_opt:
       - no-new-privileges:true
     logging:
