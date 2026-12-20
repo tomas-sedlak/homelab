@@ -16,8 +16,7 @@ services:
       traefik.docker.network: traefik
       traefik.http.routers.portainer.rule: "Host(`portainer.${DOMAIN_NAME}`)"
       traefik.http.routers.portainer.entrypoints: web
-      traefik.http.services.portainer.loadbalancer.server.port: "9443"
-      traefik.http.services.portainer.loadbalancer.server.scheme: https
+      traefik.http.services.portainer.loadbalancer.server.port: "9000"
     logging:
       driver: json-file
       options:
