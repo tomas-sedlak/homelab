@@ -48,8 +48,6 @@ services:
       - --providers.docker.network=homelab_edge
       - --providers.docker.watch=true
       - --entrypoints.web.address=:8080
-      - --entrypoints.web.forwardedheaders.trustedips=172.30.10.0/24
-      - --entrypoints.web.proxyprotocol.trustedips=172.30.10.0/24
       - --metrics.prometheus=true
       - --metrics.prometheus.addrouterslabels=false
       - --metrics.prometheus.addserviceslabels=false

@@ -12,9 +12,6 @@ networks:
   edge:
     name: homelab_edge
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.30.10.0/24
   metrics:
     name: homelab_metrics
     driver: bridge

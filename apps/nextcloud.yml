@@ -69,7 +69,6 @@ services:
       MYSQL_USER: nextcloud
       MYSQL_PASSWORD: ${NEXTCLOUD_DB_PASSWORD:?Set NEXTCLOUD_DB_PASSWORD in .env}
       REDIS_HOST: nextcloud-redis
-      TRUSTED_PROXIES: 172.30.10.0/24
       OVERWRITEPROTOCOL: https
       OVERWRITECLIURL: https://nextcloud.${DOMAIN_NAME}
     volumes:
