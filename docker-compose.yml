@@ -13,6 +13,7 @@ include:
 
 networks:
   traefik:
+    name: traefik
     driver: bridge
     ipam:
       config:
