@@ -23,7 +23,8 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=traefik
       - --providers.docker.watch=true
-      - --entrypoints.web.address=:8080
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.aliasheadersstrategy=delete
       - --entrypoints.web.forwardedheaders.trustedips=192.168.90.0/24
       - --entrypoints.web.proxyprotocol.trustedips=192.168.90.0/24
       - --metrics.prometheus=true
@@ -33,7 +34,7 @@ services:
       - --ping.entrypoint=web
     networks: [traefik, docker]
     ports:
-      - "${TAILSCALE_IPV4:?Set TAILSCALE_IPV4 in .env}:80:8080"
+      - "${TAILSCALE_IPV4:?Set TAILSCALE_IPV4 in .env}:80:80"
     logging:
       driver: json-file
       options:

@@ -42,7 +42,7 @@ sudo chown 472:472 appdata/grafana
 
 ## 4.3 Configure Cloudflare Tunnel
 
-Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOKEN` in `.env`. In the tunnel's Public Hostnames settings, route these names to `http://traefik:8080`:
+Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOKEN` in `.env`. In the tunnel's Public Hostnames settings, route these names to `http://traefik:80`:
 
 - `nextcloud.YOUR_DOMAIN`
 - `immich.YOUR_DOMAIN`
@@ -124,6 +124,6 @@ networks:
 
 Set `DOCKER_DIRECTORY` in the Portainer stack environment to the same absolute path as the server's `.env`. Replace the hostname, app port, and container data path with the values documented by the app. Remove the volume if the app does not need persistent data. Add a `database` network only when the app needs the shared PostgreSQL service; see the [project database guide](07-project-database.md).
 
-In Cloudflare Tunnel, route a public app hostname to `http://traefik:8080`. In Portainer, choose **Stacks → Add stack → Git Repository**, enter the repository and Compose path, and enable GitOps polling if you want changes to deploy automatically. Add private registry credentials in Portainer, not in Compose or Git. Portainer deploys the Compose file; build and publish the app image separately. Use a new image tag for each release.
+In Cloudflare Tunnel, route a public app hostname to `http://traefik:80`. In Portainer, choose **Stacks → Add stack → Git Repository**, enter the repository and Compose path, and enable GitOps polling if you want changes to deploy automatically. Add private registry credentials in Portainer, not in Compose or Git. Portainer deploys the Compose file; build and publish the app image separately. Use a new image tag for each release.
 
 See Portainer's [Git stack setup](https://docs.portainer.io/user/docker/stacks/add) for its current interface.
