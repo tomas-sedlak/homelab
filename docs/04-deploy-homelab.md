@@ -25,9 +25,9 @@ cp .env.example .env
 chmod 600 .env
 ~~~
 
-Set `DOCKER_DIRECTORY` to `/opt/homelab`, `DOMAIN_NAME` to the domain for this server, `TAILSCALE_IPV4` to the address from `sudo tailscale ip -4`, and `NEXTCLOUD_ADMIN_USER` to the initial Nextcloud admin name.
+Set `DOCKER_DIRECTORY` to `/opt/homelab`, `DOMAIN_NAME` to the domain for this server, and `TAILSCALE_IPV4` to the address from `sudo tailscale ip -4`.
 
-Set unique values for `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`, `NEXTCLOUD_ADMIN_PASSWORD`, `NEXTCLOUD_DB_PASSWORD`, `NEXTCLOUD_DB_ROOT_PASSWORD`, `IMMICH_DB_PASSWORD`, and `PROJECT_DB_ADMIN_PASSWORD`. Replace each `REPLACE_WITH_...` placeholder. Keep `.env` mode `600`; restrict access to the server and to backups containing it.
+Set unique values for `CLOUDFLARE_TUNNEL_TOKEN`, `NEXTCLOUD_DB_PASSWORD`, `NEXTCLOUD_DB_ROOT_PASSWORD`, `IMMICH_DB_PASSWORD`, and `PROJECT_DB_ADMIN_PASSWORD`. Replace each `REPLACE_WITH_...` placeholder. Keep `.env` mode `600`; restrict access to the server and to backups containing it.
 
 Create the persistent directories from the repository root. Prometheus runs as UID 65534 and Grafana as UID 472, so give those directories to their container users:
 
@@ -42,12 +42,11 @@ sudo chown 472:472 appdata/grafana
 
 ## 4.3 Configure Cloudflare Tunnel
 
-Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOKEN` in `.env`. In the tunnel's Public Hostnames settings, route these names to `http://traefik:80`:
+Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOKEN` in `.env`. In the tunnel's **Published application routes**, add one route for `*.YOUR_DOMAIN` to `http://traefik:80`, replacing `YOUR_DOMAIN` with the domain set in `.env`. Traefik uses each request's hostname to choose the app, so this covers `nextcloud.YOUR_DOMAIN`, `immich.YOUR_DOMAIN`, and other subdomains without adding another tunnel route. It does not cover the domain apex (`YOUR_DOMAIN`). Cloudflare documents [wildcard tunnel hostnames](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/configuration-file/#wildcards).
 
-- `nextcloud.YOUR_DOMAIN`
-- `immich.YOUR_DOMAIN`
+A wildcard route may not create its DNS record automatically. If there is no wildcard record already, add a proxied CNAME in the domain's DNS settings with name `*` and target `<TUNNEL_ID>.cfargotunnel.com`, using the tunnel ID shown in Cloudflare. See [Cloudflare's wildcard DNS instructions](https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/).
 
-Replace `YOUR_DOMAIN` with the domain set in `.env`. Keep Grafana and Portainer private; their access is configured through Tailscale below.
+The wildcard sends matching subdomains to Traefik. Add an exact-name DNS-only record for each hostname that should stay private; those specific records take precedence over the wildcard. The Grafana and Portainer records are configured below for Tailscale access.
 
 ## 4.4 Start the service profiles
 
@@ -85,11 +84,11 @@ sudo docker compose ps
 sudo docker compose logs --tail=100
 ~~~
 
-Open `https://nextcloud.YOUR_DOMAIN` and `https://immich.YOUR_DOMAIN`. Immich's initial admin account is created in its web interface. The Nextcloud admin account uses `NEXTCLOUD_ADMIN_USER` and `NEXTCLOUD_ADMIN_PASSWORD`. Grafana's Prometheus data source and dashboards are provisioned automatically.
+Open `https://nextcloud.YOUR_DOMAIN` and `https://immich.YOUR_DOMAIN`. On a fresh Nextcloud data directory, complete the setup wizard to create the admin account; the configured MariaDB connection is supplied automatically. Existing Nextcloud data keeps its current admin account. Immich's initial admin account is created in its web interface. On a fresh Grafana data directory, sign in with `admin` for both username and password, then set a unique password when prompted. If Grafana was already initialized, its saved password remains in effect; sign in with it and change it in Grafana. Grafana's Prometheus data source and dashboards are provisioned automatically.
 
 ## 4.5 Reach private admin routes over Tailscale
 
-Traefik listens on the server's Tailscale IPv4 address. Set `TAILSCALE_IPV4` in `.env` to the result of `sudo tailscale ip -4`. Add DNS A records for `grafana.YOUR_DOMAIN` and `portainer.YOUR_DOMAIN` pointing to that address. Keep these records unproxied by Cloudflare; a client must be connected to the tailnet to reach them.
+Traefik listens on the server's Tailscale IPv4 address. Set `TAILSCALE_IPV4` in `.env` to the result of `sudo tailscale ip -4`. Add exact-name DNS A records for `grafana.YOUR_DOMAIN` and `portainer.YOUR_DOMAIN` pointing to that address. Keep these records DNS-only (unproxied) by Cloudflare so they take precedence over the wildcard tunnel DNS record; a client must be connected to the tailnet to reach them.
 
 With ingress and monitoring running from section 4.4, open `http://grafana.YOUR_DOMAIN` from a Tailscale-connected device. Start Portainer with `sudo docker compose --profile management up -d portainer` when you need it, then open `http://portainer.YOUR_DOMAIN`. Portainer's internal HTTPS endpoint is proxied by Traefik, so the browser uses the HTTP URL. Restrict tailnet access to devices and accounts you trust.
 
@@ -124,6 +123,6 @@ networks:
 
 Set `DOCKER_DIRECTORY` in the Portainer stack environment to the same absolute path as the server's `.env`. Replace the hostname, app port, and container data path with the values documented by the app. Remove the volume if the app does not need persistent data. Add a `database` network only when the app needs the shared PostgreSQL service; see the [project database guide](07-project-database.md).
 
-In Cloudflare Tunnel, route a public app hostname to `http://traefik:80`. In Portainer, choose **Stacks → Add stack → Git Repository**, enter the repository and Compose path, and enable GitOps polling if you want changes to deploy automatically. Add private registry credentials in Portainer, not in Compose or Git. Portainer deploys the Compose file; build and publish the app image separately. Use a new image tag for each release.
+The wildcard tunnel route already sends public app hostnames to `http://traefik:80`; no additional tunnel route is needed. A Traefik `Host(...)` rule for a new subdomain will make that app reachable through Cloudflare. Put a [Cloudflare Access policy](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/) in front of apps that should require sign-in. In Portainer, choose **Stacks → Add stack → Git Repository**, enter the repository and Compose path, and enable GitOps polling if you want changes to deploy automatically. Add private registry credentials in Portainer, not in Compose or Git. Portainer deploys the Compose file; build and publish the app image separately. Use a new image tag for each release.
 
 See Portainer's [Git stack setup](https://docs.portainer.io/user/docker/stacks/add) for its current interface.

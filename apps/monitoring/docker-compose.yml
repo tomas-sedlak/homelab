@@ -72,7 +72,6 @@ services:
     environment:
       GF_SERVER_ROOT_URL: http://grafana.${DOMAIN_NAME:?Set DOMAIN_NAME in .env}/
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
       GF_SECURITY_COOKIE_SECURE: "false"
       GF_SECURITY_COOKIE_SAMESITE: strict
       GF_AUTH_ANONYMOUS_ENABLED: "false"

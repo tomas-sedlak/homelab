@@ -18,7 +18,7 @@
 
 | Group | Services | Access |
 | --- | --- | --- |
-| Ingress | Cloudflare Tunnel, Traefik, Docker socket proxy | Tunnel routes Nextcloud and Immich. Admin routes use the server's Tailscale address. |
+| Ingress | Cloudflare Tunnel, Traefik, Docker socket proxy | One wildcard tunnel route sends subdomains to Traefik. Admin routes use the server's Tailscale address. |
 | Files and photos | Nextcloud, MariaDB, Redis, cron; Immich, PostgreSQL, Valkey, machine learning | Nextcloud and Immich web apps use Cloudflare Tunnel. |
 | Monitoring | Prometheus, Grafana, node-exporter | Grafana is available through a private Traefik route on Tailscale; metrics services stay on internal networks. |
 | Management | Portainer | Optional private Traefik route on Tailscale. |
