@@ -1,14 +1,14 @@
 services:
   cloudflared:
     container_name: cloudflared
-    image: cloudflare/cloudflared:2026.10.6
+    image: cloudflare/cloudflared:latest
     profiles: [ingress]
     restart: unless-stopped
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
     depends_on: [traefik]
-    networks: [edge]
+    networks: [traefik]
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]

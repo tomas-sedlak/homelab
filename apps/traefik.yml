@@ -1,31 +1,7 @@
 services:
-  docker-socket-proxy:
-    container_name: socket-proxy
-    image: tecnativa/docker-socket-proxy:3.4
-    profiles: [ingress]
-    restart: always
-    privileged: true
-    security_opt:
-      - no-new-privileges:true
-    environment:
-      CONTAINERS: "1"
-      EVENTS: "1"
-      PING: "1"
-      VERSION: "1"
-      NETWORKS: "1"
-      POST: "0"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks: [socket_api]
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
-
   traefik:
     container_name: traefik
-    image: traefik:v3.7.18
+    image: traefik:latest
     profiles: [ingress]
     restart: unless-stopped
     read_only: true
@@ -45,15 +21,19 @@ services:
       - --providers.docker=true
       - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
       - --providers.docker.exposedbydefault=false
-      - --providers.docker.network=homelab_edge
+      - --providers.docker.network=traefik
       - --providers.docker.watch=true
       - --entrypoints.web.address=:8080
+      - --entrypoints.web.forwardedheaders.trustedips=192.168.90.0/24
+      - --entrypoints.web.proxyprotocol.trustedips=192.168.90.0/24
       - --metrics.prometheus=true
       - --metrics.prometheus.addrouterslabels=false
       - --metrics.prometheus.addserviceslabels=false
       - --ping=true
       - --ping.entrypoint=web
-    networks: [edge, socket_api]
+    networks: [traefik, docker]
+    ports:
+      - "${TAILSCALE_IPV4:?Set TAILSCALE_IPV4 in .env}:80:8080"
     logging:
       driver: json-file
       options:

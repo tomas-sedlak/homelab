@@ -143,11 +143,11 @@ sudo ufw enable
 sudo ufw status verbose
 ~~~
 
-If SSH uses a different port, allow that port on `tailscale0` instead. For an existing server with a broad `22/tcp ALLOW Anywhere` rule from an earlier setup, first verify SSH over Tailscale in a second session, then remove the broad rule with `sudo ufw delete allow 22/tcp`. Remove any router port-forward for SSH as well. The firewall should have no general internet-facing SSH rule.
+If SSH uses a different port, allow that port on `tailscale0` instead. Check `sudo ufw status verbose` and confirm SSH is allowed only on the Tailscale interface. Do not configure an internet-facing router port-forward for SSH.
 
 ### Docker and UFW
 
-Docker manages packet-filter rules for bridge networks. Published container ports can bypass UFW's normal incoming rules. This project binds Grafana and Portainer to 127.0.0.1; reach them remotely with SSH port forwarding over Tailscale. Keep new host port mappings bound to 127.0.0.1 unless you deliberately configure and review Docker firewall rules. Do not expose the Docker API on a network port.
+Docker manages packet-filter rules for bridge networks. Published container ports can bypass UFW's normal incoming rules. This project binds Traefik's HTTP port to the server's Tailscale IPv4 address; the private Grafana and Portainer routes are available through that interface. Keep other host port mappings bound to 127.0.0.1 unless you deliberately configure and review Docker firewall rules. Do not expose the Docker API on a network port.
 
 See Docker's [packet filtering and firewall notes](https://docs.docker.com/engine/network/packet-filtering-firewalls/) before changing published ports or firewall behavior.
 

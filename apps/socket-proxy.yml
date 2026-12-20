@@ -1,0 +1,24 @@
+services:
+  docker-socket-proxy:
+    container_name: socket-proxy
+    image: tecnativa/docker-socket-proxy:latest
+    profiles: [ingress]
+    restart: always
+    privileged: true
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CONTAINERS: "1"
+      EVENTS: "1"
+      PING: "1"
+      VERSION: "1"
+      NETWORKS: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [docker]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

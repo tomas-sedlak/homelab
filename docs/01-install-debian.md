@@ -82,6 +82,6 @@ sudo apt full-upgrade
 sudo reboot
 ~~~
 
-After reboot, sign in again and run `hostnamectl` and `ip -br address`. In the router, create a DHCP reservation for the server's network adapter using the hostname label and the address shown by Debian. Record the hostname, reserved IP address, Linux username, and whether disk encryption is enabled in private notes. Do not commit these host-specific details to this public repository.
+After reboot, sign in again and run `hostnamectl` and `ip -br address`. In the router, create a DHCP reservation for the server's network adapter using the hostname label and the address shown by Debian. Record the hostname, reserved IP address, Linux username, and whether disk encryption is enabled in private notes.
 
 Continue with [server security and SSH setup](02-secure-server.md).

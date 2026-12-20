@@ -1,31 +1,16 @@
-# Homelab server
+# Homelab
 
-This repository contains the Docker Compose configuration for the homelab server. The docs cover the host from a fresh operating system install through deployment and ongoing maintenance.
-
-## Public repository
-
-This repository is public. Treat every committed file and its Git history as visible to anyone. Keep passwords, API tokens, private keys, backups, personal information, and private host notes out of commits. The example files must contain placeholders only. See the [public repository and secrets guidance](docs/04-deploy-homelab.md#public-repository-and-secrets).
+Docker Compose services for a Debian homelab: Nextcloud, Immich, monitoring, and optional Portainer and PostgreSQL.
 
 ## Start here
 
-Follow the guides in order:
+Follow the [numbered setup guides](docs/README.md) to prepare and deploy a server. The later guides cover SFTP file access, maintenance, backups, and the optional project database.
 
-1. [Install Debian](docs/01-install-debian.md)
-2. [Secure server access](docs/02-secure-server.md)
-3. [Install Docker Engine](docs/03-install-docker.md)
-4. [Configure and deploy the services](docs/04-deploy-homelab.md)
-5. [Maintain and back up the server](docs/05-maintenance-and-backups.md)
+## Repository contents
 
-The [documentation index](docs/README.md) includes a service overview and links to each guide.
+- `docker-compose.yml` includes the service definitions in `apps/` and declares shared networks.
+- `apps/` contains the service Compose files; monitoring configuration is under `apps/monitoring/`.
+- `.env.example` is the template for server settings. Create the private `.env` on the server.
+- `appdata/` contains persistent service state on the server. Its location is set by `DOCKER_DIRECTORY`.
 
-![Homelab service layout showing public ingress, private admin access, monitoring, and appdata host directories](docs/images/architecture.svg)
-
-## Repository layout
-
-- docker-compose.yml: built-in service includes and shared networks. Persistent application files live under `appdata/` on the server.
-- apps/: Compose definitions for ingress, monitoring, Nextcloud, Portainer, and updates.
-- .env.example: non-secret settings template.
-- appdata/: per-service bind-mounted state on the server; ignored by Git.
-- `.env.example`: template for local settings and credentials. Copy it to `.env` on the server and keep that file out of Git.
-
-The guides assume Debian stable, Docker Engine from Docker's official APT repository, and the Compose plugin. Review the [host setup guide](docs/01-install-debian.md) before deployment.
+This repository is public. `.gitignore` excludes `.env` files except `.env.example`, and excludes `appdata/`. Keep private keys, backups, logs, personal files, and host-specific notes outside the repository.

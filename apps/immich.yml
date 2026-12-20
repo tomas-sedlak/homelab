@@ -1,0 +1,93 @@
+services:
+  immich-server:
+    container_name: immich-server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    profiles: [immich]
+    restart: unless-stopped
+    depends_on:
+      immich-database:
+        condition: service_healthy
+      immich-redis:
+        condition: service_healthy
+    environment:
+      DB_HOSTNAME: immich-database
+      DB_USERNAME: immich
+      DB_PASSWORD: ${IMMICH_DB_PASSWORD:?Set IMMICH_DB_PASSWORD in .env}
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: immich-redis
+    volumes:
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/immich/library:/usr/src/app/upload
+    networks: [traefik, internal]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.immich.rule: Host(`immich.${DOMAIN_NAME}`)
+      traefik.http.routers.immich.entrypoints: web
+      traefik.http.routers.immich.service: immich
+      traefik.http.services.immich.loadbalancer.server.port: "2283"
+      traefik.http.routers.immich.middlewares: secure-headers@docker,compress@docker
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  immich-machine-learning:
+    container_name: immich-machine-learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    profiles: [immich]
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/immich/model-cache:/cache
+    networks: [internal, default]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  immich-redis:
+    container_name: immich-redis
+    image: docker.io/valkey/valkey:9
+    profiles: [immich]
+    restart: unless-stopped
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  immich-database:
+    container_name: immich-database
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+    profiles: [immich]
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD:?Set IMMICH_DB_PASSWORD in .env}
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/immich/database:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immich -d immich"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

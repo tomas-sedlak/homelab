@@ -1,7 +1,7 @@
 services:
   prometheus:
     container_name: prometheus
-    image: prom/prometheus:v3.15.1
+    image: prom/prometheus:latest
     profiles: [monitoring]
     restart: unless-stopped
     user: "65534:65534"
@@ -13,7 +13,7 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/prometheus:/prometheus
-    networks: [metrics, edge]
+    networks: [internal, traefik]
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
@@ -34,7 +34,7 @@ services:
 
   node-exporter:
     container_name: node-exporter
-    image: prom/node-exporter:v1.10.2
+    image: prom/node-exporter:latest
     profiles: [monitoring]
     restart: unless-stopped
     # Host PID and procfs are required to report host processes and CPU data.
@@ -50,7 +50,7 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host/root:ro,rslave
-    networks: [metrics]
+    networks: [internal]
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
@@ -63,15 +63,14 @@ services:
 
   grafana:
     container_name: grafana
-    image: grafana/grafana:13.3.0
+    image: grafana/grafana:latest
     profiles: [monitoring]
     restart: unless-stopped
     depends_on:
       prometheus:
         condition: service_healthy
     environment:
-      # Loopback access uses the SSH tunnel's local HTTP URL.
-      GF_SERVER_ROOT_URL: http://localhost:3000/
+      GF_SERVER_ROOT_URL: http://grafana.${DOMAIN_NAME:?Set DOMAIN_NAME in .env}/
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
       GF_SECURITY_COOKIE_SECURE: "false"
@@ -84,9 +83,13 @@ services:
       - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/grafana:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./dashboards:/var/lib/grafana/dashboards:ro
-    networks: [metrics]
-    ports:
-      - "127.0.0.1:3000:3000"
+    networks: [internal, traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.grafana.rule: "Host(`grafana.${DOMAIN_NAME}`)"
+      traefik.http.routers.grafana.entrypoints: web
+      traefik.http.services.grafana.loadbalancer.server.port: "3000"
     healthcheck:
       test: ["CMD-SHELL", "wget --spider --quiet http://127.0.0.1:3000/api/health || exit 1"]
       interval: 30s

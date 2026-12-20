@@ -1,26 +1,31 @@
 name: homelab
 
 include:
+  - apps/socket-proxy.yml
   - apps/traefik.yml
   - apps/cloudflared.yml
   - apps/portainer.yml
   - apps/watchtower.yml
   - apps/nextcloud.yml
+  - apps/immich.yml
+  - apps/postgresql.yml
   - apps/monitoring/docker-compose.yml
 
 networks:
-  edge:
-    name: homelab_edge
+  traefik:
     driver: bridge
-  metrics:
-    name: homelab_metrics
-    driver: bridge
-    internal: true
-  socket_api:
-    name: homelab_socket_api
+    ipam:
+      config:
+        - subnet: 192.168.90.0/24
+  docker:
     driver: bridge
     internal: true
-  nextcloud_backend:
-    name: homelab_nextcloud_backend
+    ipam:
+      config:
+        - subnet: 192.168.91.0/24
+  internal:
     driver: bridge
     internal: true
+    ipam:
+      config:
+        - subnet: 192.168.92.0/24

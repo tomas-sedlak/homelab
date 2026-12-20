@@ -1,0 +1,34 @@
+services:
+  postgresql:
+    container_name: postgresql
+    image: postgres:17-alpine
+    profiles: [database]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PROJECT_DB_ADMIN_USER:-project_admin}
+      POSTGRES_PASSWORD: ${PROJECT_DB_ADMIN_PASSWORD:?Set PROJECT_DB_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/postgresql:/var/lib/postgresql/data
+    ports:
+      - "${TAILSCALE_IPV4:?Set TAILSCALE_IPV4 in .env}:5432:5432"
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  database:
+    driver: bridge
+    internal: true

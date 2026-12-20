@@ -1,9 +1,7 @@
 services:
-  # Enable with: docker compose --profile management up -d portainer
-  # Access remotely through Tailscale SSH port forwarding.
   portainer:
     container_name: portainer
-    image: portainer/portainer-ce:2.45.1
+    image: portainer/portainer-ce:latest
     profiles: [management]
     restart: unless-stopped
     security_opt:
@@ -12,9 +10,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/portainer:/data
-    ports:
-      - "127.0.0.1:9443:9443"
-    # Loopback binding keeps the UI off the LAN and public interfaces.
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.portainer.rule: "Host(`portainer.${DOMAIN_NAME}`)"
+      traefik.http.routers.portainer.entrypoints: web
+      traefik.http.services.portainer.loadbalancer.server.port: "9443"
+      traefik.http.services.portainer.loadbalancer.server.scheme: https
     logging:
       driver: json-file
       options:

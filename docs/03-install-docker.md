@@ -48,4 +48,4 @@ The root Compose file uses the Compose include feature and requires Docker Compo
 
 Use sudo for Docker commands, as shown throughout these guides. Do not add an account to the docker group unless you accept that membership grants root-level control of the host. Docker's [post-installation guide](https://docs.docker.com/engine/install/linux-postinstall/) explains the security impact.
 
-Do not enable remote access to the Docker daemon over TCP. Administer Docker through SSH instead. The project's published Grafana and Portainer ports are loopback-only; keep them that way unless you have a reviewed reason to expose a service.
+Do not enable remote access to the Docker daemon over TCP. Administer Docker through SSH. The project's Traefik HTTP port is bound only to the server's Tailscale IPv4 address; Grafana and Portainer use private Traefik routes through that address.

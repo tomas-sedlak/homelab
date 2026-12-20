@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
   <title id="title">Homelab service and network layout</title>
-  <desc id="desc">Cloudflare Tunnel sends web traffic through Traefik to Nextcloud. Prometheus collects metrics from Traefik and node exporter. Grafana and Portainer are reached over Tailscale SSH forwarding. Docker services store state in appdata host directories.</desc>
+  <desc id="desc">Cloudflare Tunnel sends web traffic through Traefik to Nextcloud. Tailscale devices reach Grafana and Portainer through Traefik bound to the server's Tailscale address. Prometheus collects metrics from Traefik and node exporter. Docker services store state in appdata host directories.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker>
     <style>
@@ -24,12 +24,12 @@
   <rect x="924" y="182" width="136" height="80" rx="12" class="box infra"/><text x="992" y="214" text-anchor="middle" class="label">Watchtower</text><text x="992" y="238" text-anchor="middle" class="small">direct daemon access</text>
   <rect x="34" y="456" width="1052" height="260" rx="16" fill="#fbfaff" stroke="#d7cdea" stroke-width="2"/><text x="54" y="486" class="label">Private access and monitoring</text>
   <rect x="62" y="530" width="176" height="80" rx="12" class="box admin"/><text x="150" y="562" text-anchor="middle" class="label">Admin device</text><text x="150" y="586" text-anchor="middle" class="small">Tailscale</text>
-  <rect x="330" y="530" width="194" height="80" rx="12" class="box admin"/><text x="427" y="562" text-anchor="middle" class="label">SSH forwarding</text><text x="427" y="586" text-anchor="middle" class="small">encrypted admin path</text>
-  <rect x="640" y="520" width="170" height="68" rx="12" class="box admin"/><text x="725" y="550" text-anchor="middle" class="label">Grafana</text><text x="725" y="572" text-anchor="middle" class="small">127.0.0.1:3000</text>
-  <rect x="640" y="610" width="170" height="68" rx="12" class="box admin"/><text x="725" y="640" text-anchor="middle" class="label">Portainer</text><text x="725" y="662" text-anchor="middle" class="small">127.0.0.1:9443</text>
+  <rect x="330" y="530" width="194" height="80" rx="12" class="box admin"/><text x="427" y="562" text-anchor="middle" class="label">Traefik</text><text x="427" y="586" text-anchor="middle" class="small">Tailscale address</text>
+  <rect x="640" y="520" width="170" height="68" rx="12" class="box admin"/><text x="725" y="550" text-anchor="middle" class="label">Grafana</text><text x="725" y="572" text-anchor="middle" class="small">private DNS route</text>
+  <rect x="640" y="610" width="170" height="68" rx="12" class="box admin"/><text x="725" y="640" text-anchor="middle" class="label">Portainer</text><text x="725" y="662" text-anchor="middle" class="small">private DNS route</text>
   <path d="M238 570H324" class="line"/><path d="M524 552H634" class="line"/><path d="M524 590C580 590 580 644 634 644" class="line"/>
   <rect x="894" y="520" width="156" height="68" rx="12" class="box data"/><text x="972" y="550" text-anchor="middle" class="label">Prometheus</text><text x="972" y="572" text-anchor="middle" class="small">metrics storage</text>
   <rect x="894" y="610" width="156" height="68" rx="12" class="box neutral"/><text x="972" y="640" text-anchor="middle" class="label">Node exporter</text><text x="972" y="662" text-anchor="middle" class="small">host metrics</text>
   <path d="M810 550H888" class="line"/><path d="M894 644C850 644 850 580 888 580" class="line"/>
-  <text x="40" y="742" class="tiny">Grafana and Portainer use Tailscale SSH forwarding. Traefik uses the filtered socket proxy; Watchtower mounts the Docker socket.</text>
+  <text x="40" y="742" class="tiny">Grafana and Portainer use private Traefik routes over Tailscale. Traefik uses the filtered socket proxy; Watchtower mounts the Docker socket.</text>
 </svg>

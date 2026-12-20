@@ -1,43 +1,28 @@
-# Homelab server documentation
-
-Use these guides in order when building a new server. For routine work, use the maintenance guide or search by the headings below.
-
-This is a public repository. Only commit configuration that is safe to share openly. Never commit the server's .env, SSH private keys, backups, logs, or private host notes.
+# Documentation
 
 ## Guides
 
-| Order | Guide | Covers |
-| --- | --- | --- |
-| 1 | [Install Debian](01-install-debian.md) | OS installation, hostname and username conventions, admin account, network, and first updates |
-| 2 | [Secure server access](02-secure-server.md) | SSH keys, Tailscale VPN, password login, automatic updates, and UFW |
-| 3 | [Install Docker Engine](03-install-docker.md) | Docker's signed APT repository, Engine, Buildx, and Compose |
-| 4 | [Configure and deploy the homelab](04-deploy-homelab.md) | Environment variables, Cloudflare Tunnel, service profiles, Tailscale access, and Portainer |
-| 5 | [Maintain and back up the server](05-maintenance-and-backups.md) | Updates, logs, storage, backups, and recovery |
+| Guide | Use it to |
+| --- | --- |
+| [01 · Install Debian](01-install-debian.md) | Set up the operating system and admin account |
+| [02 · Secure server access](02-secure-server.md) | Configure SSH keys, Tailscale, automatic security updates, and UFW |
+| [03 · Install Docker](03-install-docker.md) | Install Docker Engine and Compose |
+| [04 · Deploy services](04-deploy-homelab.md) | Configure environment values, routing, and Compose profiles |
+| [05 · SFTP file access](05-sftp-file-access.md) | Browse and transfer server files from a desktop app |
+| [06 · Maintenance and backups](06-maintenance-and-backups.md) | Update services, check health, and plan recovery |
+| [07 · Project database](07-project-database.md) | Create project databases and connect with DBeaver |
 
-## Service overview
+## Service map
 
 ![Homelab service layout showing public ingress, private admin access, monitoring, and appdata host directories](images/architecture.svg)
 
 | Group | Services | Access |
 | --- | --- | --- |
-| Ingress | Cloudflare Tunnel, Traefik, Docker socket proxy | Tunnel routes Nextcloud web traffic to Traefik; no host web port is published |
-| Monitoring | Prometheus, Grafana, node-exporter | Grafana is bound to loopback and accessed through Tailscale SSH forwarding; Prometheus and node-exporter stay on internal networks |
-| Nextcloud | Nextcloud, MariaDB, Redis, cron | Nextcloud is served through the tunnel |
-| Management | Portainer | Optional; bound to 127.0.0.1:9443 and accessed through Tailscale SSH forwarding |
-| Updates | Watchtower | Checks running containers every 24 hours |
+| Ingress | Cloudflare Tunnel, Traefik, Docker socket proxy | Tunnel routes Nextcloud and Immich. Admin routes use the server's Tailscale address. |
+| Files and photos | Nextcloud, MariaDB, Redis, cron; Immich, PostgreSQL, Valkey, machine learning | Nextcloud and Immich web apps use Cloudflare Tunnel. |
+| Monitoring | Prometheus, Grafana, node-exporter | Grafana is available through a private Traefik route on Tailscale; metrics services stay on internal networks. |
+| Management | Portainer | Optional private Traefik route on Tailscale. |
+| Updates | Watchtower | Checks running containers every 24 hours. |
+| Project database | PostgreSQL | Optional; port 5432 is bound to the server's Tailscale address. |
 
-Compose profiles are defined in the service files under apps/. The root Compose file includes the built-in service definitions and declares their shared networks. Apps deployed as separate Portainer stacks use host bind mounts under `appdata/` for persistent state.
-
-## Important data locations
-
-![Deployment flow from host setup through backups and restore](images/deployment-flow.svg)
-
-Application state uses host bind mounts under `appdata/`, rooted at the absolute `DOCKER_DIRECTORY` path in `.env`. Built-in data paths are `portainer`, `prometheus`, `grafana`, `nextcloud/html`, and `nextcloud/database`. This makes each service's files visible in one predictable host directory, as in the reference repository. The `appdata/` directory is ignored by Git and belongs in the backup plan.
-
-For user-created apps, use one host directory per independent data store, such as `appdata/myapp` and `appdata/myapp/database`. Mount each at the path documented by that app. Reuse one directory across services only when they must share the same files, such as Nextcloud's web and cron containers. Record every added directory in the backup plan.
-
-Keep the repository configuration and the server's .env file in the backup plan. The .env file contains credentials, so store backups encrypted with restricted access. See [maintenance and backups](05-maintenance-and-backups.md).
-
-## Search terms
-
-Useful terms used consistently in these docs: Debian, Trixie, SSH, SSH key, Tailscale, MagicDNS, PasswordAuthentication, UFW, Docker Engine, Docker Compose, Cloudflare Tunnel, Traefik, Nextcloud, MariaDB, Prometheus, Grafana, Portainer, Watchtower, appdata, bind mount, backup, restore.
+Service definitions and Compose profiles are in `apps/`. Persistent service state is stored on the server under the path set by `DOCKER_DIRECTORY` in `.env`.
