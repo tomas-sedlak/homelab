@@ -27,6 +27,10 @@ services:
       - --entrypoints.web.http.aliasheadersstrategy=delete
       - --entrypoints.web.forwardedheaders.trustedips=192.168.90.0/24
       - --entrypoints.web.proxyprotocol.trustedips=192.168.90.0/24
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
       - --metrics.prometheus=true
       - --metrics.prometheus.addrouterslabels=false
       - --metrics.prometheus.addserviceslabels=false
@@ -35,6 +39,9 @@ services:
     networks: [traefik, docker]
     ports:
       - "${TAILSCALE_IPV4:?Set TAILSCALE_IPV4 in .env}:80:80"
+      - "${PUBLIC_BIND_IPV4:?Set PUBLIC_BIND_IPV4 in .env}:443:443"
+    volumes:
+      - ${DOCKER_DIRECTORY:?Set DOCKER_DIRECTORY in .env}/appdata/traefik:/letsencrypt
     logging:
       driver: json-file
       options:

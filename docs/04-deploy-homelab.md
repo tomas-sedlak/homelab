@@ -25,17 +25,19 @@ cp .env.example .env
 chmod 600 .env
 ~~~
 
-Set `DOCKER_DIRECTORY` to `/opt/homelab`, `DOMAIN_NAME` to the domain for this server, and `TAILSCALE_IPV4` to the address from `sudo tailscale ip -4`.
+Set `DOCKER_DIRECTORY` to `/opt/homelab`, `DOMAIN_NAME` to the domain for this server, and `TAILSCALE_IPV4` to the address from `sudo tailscale ip -4`. Set `PUBLIC_BIND_IPV4` to the server's LAN IPv4 address that receives router port forwards; reserve that address in the router's DHCP settings. Set `ACME_EMAIL` to an email address for Let's Encrypt certificate notices.
 
 Set unique values for `CLOUDFLARE_TUNNEL_TOKEN`, `NEXTCLOUD_DB_PASSWORD`, `NEXTCLOUD_DB_ROOT_PASSWORD`, `IMMICH_DB_PASSWORD`, and `PROJECT_DB_ADMIN_PASSWORD`. Replace each `REPLACE_WITH_...` placeholder. Keep `.env` mode `600`; restrict access to the server and to backups containing it.
 
 Create the persistent directories from the repository root. Prometheus runs as UID 65534 and Grafana as UID 472, so give those directories to their container users:
 
 ~~~sh
-mkdir -p appdata/portainer appdata/prometheus appdata/grafana \
+mkdir -p appdata/portainer appdata/prometheus appdata/grafana appdata/traefik \
   appdata/nextcloud/database appdata/nextcloud/html \
   appdata/immich/library appdata/immich/database appdata/immich/model-cache \
   appdata/postgresql
+touch appdata/traefik/acme.json
+chmod 600 appdata/traefik/acme.json
 sudo chown 65534:65534 appdata/prometheus
 sudo chown 472:472 appdata/grafana
 ~~~
@@ -46,7 +48,11 @@ Create or select a Cloudflare Tunnel and put its token in `CLOUDFLARE_TUNNEL_TOK
 
 A wildcard route may not create its DNS record automatically. If there is no wildcard record already, add a proxied CNAME in the domain's DNS settings with name `*` and target `<TUNNEL_ID>.cfargotunnel.com`, using the tunnel ID shown in Cloudflare. See [Cloudflare's wildcard DNS instructions](https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/).
 
-The wildcard sends matching subdomains to Traefik. Add an exact-name DNS-only record for each hostname that should stay private; those specific records take precedence over the wildcard. The Grafana and Portainer records are configured below for Tailscale access.
+For `immich.YOUR_DOMAIN` and `nextcloud.YOUR_DOMAIN`, add exact-name **DNS-only** A records pointing to your router's public IPv4 address. These records take precedence over the proxied wildcard and send uploads directly to your server, bypassing Cloudflare's upload limit. In your router, forward TCP port 443 to the server's LAN IPv4 address set as `PUBLIC_BIND_IPV4`. Traefik uses Let's Encrypt's TLS-ALPN challenge on that port, so no public port 80 forward is needed. These two services are public and do not receive Cloudflare Access protection. If your public IPv4 changes, update both records; if you use public IPv6, add matching AAAA records only when the server is reachable on IPv6 port 443.
+
+In the Cloudflare zone, enable **Always Use HTTPS** and add a 301 redirect from `www.YOUR_DOMAIN` to `YOUR_DOMAIN`, preserving the path and query string. Cloudflare's [WWW-to-root redirect example](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/) shows the rule setup. Redirect rules require proxied DNS records; the wildcard record covers `www`, but the apex needs its own proxied record if Cloudflare should receive requests for it.
+
+The wildcard sends matching subdomains to Traefik over the Cloudflare Tunnel. Keep the Immich and Nextcloud DNS-only records above, and add exact-name DNS-only A records for `grafana.YOUR_DOMAIN` and `portainer.YOUR_DOMAIN` pointing to `TAILSCALE_IPV4`; those admin routes remain reachable only over Tailscale.
 
 ## 4.4 Start the service profiles
 
@@ -88,7 +94,7 @@ Open `https://nextcloud.YOUR_DOMAIN` and `https://immich.YOUR_DOMAIN`. On a fres
 
 ## 4.5 Reach private admin routes over Tailscale
 
-Traefik listens on the server's Tailscale IPv4 address. Set `TAILSCALE_IPV4` in `.env` to the result of `sudo tailscale ip -4`. Add exact-name DNS A records for `grafana.YOUR_DOMAIN` and `portainer.YOUR_DOMAIN` pointing to that address. Keep these records DNS-only (unproxied) by Cloudflare so they take precedence over the wildcard tunnel DNS record; a client must be connected to the tailnet to reach them.
+Traefik listens on `TAILSCALE_IPV4:80` for private admin routes and on `PUBLIC_BIND_IPV4:443` for Immich and Nextcloud. Set `TAILSCALE_IPV4` to the result of `sudo tailscale ip -4`. Add exact-name DNS A records for `grafana.YOUR_DOMAIN` and `portainer.YOUR_DOMAIN` pointing to that address. Keep these records DNS-only (unproxied) by Cloudflare so they take precedence over the wildcard tunnel DNS record; a client must be connected to the tailnet to reach them.
 
 With ingress and monitoring running from section 4.4, open `http://grafana.YOUR_DOMAIN` from a Tailscale-connected device. Start Portainer with `sudo docker compose --profile management up -d portainer` when you need it, then open `http://portainer.YOUR_DOMAIN`. Portainer's internal HTTPS endpoint is proxied by Traefik, so the browser uses the HTTP URL. Restrict tailnet access to devices and accounts you trust.
 

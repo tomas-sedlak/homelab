@@ -147,7 +147,7 @@ If SSH uses a different port, allow that port on `tailscale0` instead. Check `su
 
 ### Docker and UFW
 
-Docker manages packet-filter rules for bridge networks. Published container ports can bypass UFW's normal incoming rules. This project binds Traefik's HTTP port to the server's Tailscale IPv4 address; the private Grafana and Portainer routes are available through that interface. Keep other host port mappings bound to 127.0.0.1 unless you deliberately configure and review Docker firewall rules. Do not expose the Docker API on a network port.
+Docker manages packet-filter rules for bridge networks. Published container ports can bypass UFW's normal incoming rules. This project binds Traefik's HTTP port to the server's Tailscale IPv4 address for private admin routes and its HTTPS port to the configured LAN IPv4 address for Immich and Nextcloud. Forward only TCP 443 from the router to that LAN address; do not forward SSH, database, Docker, or admin UI ports. Keep other host port mappings bound to 127.0.0.1 unless you deliberately configure and review Docker firewall rules. Do not expose the Docker API on a network port.
 
 See Docker's [packet filtering and firewall notes](https://docs.docker.com/engine/network/packet-filtering-firewalls/) before changing published ports or firewall behavior.
 

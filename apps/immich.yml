@@ -22,7 +22,9 @@ services:
       traefik.enable: "true"
       traefik.docker.network: traefik
       traefik.http.routers.immich.rule: Host(`immich.${DOMAIN_NAME}`)
-      traefik.http.routers.immich.entrypoints: web
+      traefik.http.routers.immich.entrypoints: websecure
+      traefik.http.routers.immich.tls: "true"
+      traefik.http.routers.immich.tls.certresolver: letsencrypt
       traefik.http.routers.immich.service: immich
       traefik.http.services.immich.loadbalancer.server.port: "2283"
     security_opt:
