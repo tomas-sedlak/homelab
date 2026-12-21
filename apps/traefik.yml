@@ -28,6 +28,7 @@ services:
       - --entrypoints.web.forwardedheaders.trustedips=192.168.90.0/24
       - --entrypoints.web.proxyprotocol.trustedips=192.168.90.0/24
       - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.transport.respondingtimeouts.readtimeout=10m
       - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?Set ACME_EMAIL in .env}
       - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
       - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
